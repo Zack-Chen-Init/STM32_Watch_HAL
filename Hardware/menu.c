@@ -8,10 +8,10 @@
 #include "MPU6050.h"
 #include "Delay.h"
 #include <math.h>
+#include "AD.h"
 
-/*-------------------------------首页时钟界面----------------------------------*/
 
-uint8_t KeyNum;
+
 
 void Peripheral_Init()
 {
@@ -19,10 +19,62 @@ void Peripheral_Init()
 	Key_Init();
 	LED_Init();
 	MPU6050_Init();
+	AD_Init();
 }
+
+
+/*-------------------------------首页时钟界面----------------------------------*/
+
+uint16_t ADValue;
+float VBAT;
+int Battery_Capacity;
+
+void Show_Battery_UI()
+{
+	
+	
+	int sum = 0;
+	for(int i = 0; i < 3000; i++)
+	{
+		ADValue = AD_GetValue();
+		sum += AD_GetValue();
+	}
+	
+	ADValue = sum / 3000;
+	VBAT = (float) ADValue / 4095 * 3.3;
+	Battery_Capacity = (ADValue - 3276) * 100 / 819;
+	
+	if(Battery_Capacity < 0) Battery_Capacity = 0;
+	
+	//OLED_ShowNum(64, 0, ADValue, 4, OLED_6X8);
+	//OLED_Printf(64, 8, OLED_6X8, "VBAT:%.2f", VBAT);
+	OLED_ShowNum(85, 4, Battery_Capacity, 3, OLED_6X8);
+	OLED_ShowChar(103, 4, '%', OLED_6X8);
+	
+	if(Battery_Capacity == 100)	OLED_ShowImage(110, 0, 16, 16, Battery);
+	if(Battery_Capacity >= 10 && Battery_Capacity < 100)
+	{
+		OLED_ShowImage(110, 0, 16, 16, Battery);
+		OLED_ClearArea(112 + Battery_Capacity / 10, 5, 10 - Battery_Capacity / 10, 6);
+		OLED_ClearArea(85, 4, 6, 8);
+	}
+	else
+	{
+		OLED_ShowImage(110, 0, 16, 16, Battery);
+		OLED_ClearArea(112, 5, 10, 6);
+		OLED_ClearArea(85, 4, 12, 8);
+	}
+	
+}
+
+
+
+uint8_t KeyNum;
+
 
 void Show_Clock_UI()
 {
+	Show_Battery_UI();
 	MyRTC_ReadTime();
 	OLED_Printf(0, 0, OLED_6X8, "%d-%d-%d", MyRTC_Time[0], MyRTC_Time[1], MyRTC_Time[2]);
 	OLED_Printf(16, 16, OLED_12X24, "%02d:-%02d-%02d", MyRTC_Time[3], MyRTC_Time[4], MyRTC_Time[5]);
@@ -55,6 +107,12 @@ int First_Page_Clock()          		//选择界面代码模版可以恒聚实际需求进行修改
 			OLED_Clear();
 			OLED_Update();
 			return clkflag;
+		}
+		
+		else if(KeyNum == 4)
+		{
+			GPIO_ResetBits(GPIOB, GPIO_Pin_13);
+			GPIO_SetBits(GPIOB, GPIO_Pin_12);
 		}
 		
 		switch(clkflag)    //反向加深背景色
@@ -108,6 +166,8 @@ int SettingPage(void)
 			OLED_Update();
 			setflag_temple = setflag;
 		}
+		
+
 		
 		if(setflag_temple == 1){return 0;}
 		else if(setflag_temple == 2){SetTime();}
@@ -592,8 +652,7 @@ void Show_Ball()
  *  模型：重力在斜面上的分量 → 加速度 → 积分出速度 → 积分出位置
  *        带滚动摩擦，所以球有惯性、会冲、也会停。
  *
- *  用法：删掉 menu.c 里从 Game_Google() 到 Show_Game_Select_UI() 之前的
- *        所有内容，粘贴本段。
+
  * ========================================================================== */
 
 /* ---------------------------------------------------------------------------

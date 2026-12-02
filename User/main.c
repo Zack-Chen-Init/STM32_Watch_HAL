@@ -34,9 +34,16 @@ int main(void)
 	Peripheral_Init();
 	int clkflag1;
 	
+	extern int press_time;
+	extern uint8_t Key_Num;
+	
 	Timer_Init();
 	while (1)
 	{
+		
+//		OLED_ShowNum(64, 0, press_time, 4, OLED_6X8);
+//		OLED_ShowNum(64, 8, Key_Num, 1, OLED_6X8);
+//		OLED_Update();
 		clkflag1 = First_Page_Clock();
 		if(clkflag1 == 1)  //主页模式选择
 		{
@@ -54,6 +61,7 @@ void TIM2_IRQHandler(void)
 	if (TIM_GetITStatus(TIM2, TIM_IT_Update) == SET)
 	{
 		Key_Tick();
+		Key3_Tick();
 		StopWatch_Tick();
 		LED_SOS();
 		TIM_ClearITPendingBit(TIM2, TIM_IT_Update);

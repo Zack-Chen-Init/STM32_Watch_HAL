@@ -40,6 +40,15 @@ uint8_t Key_GetNum(void)
 	else return 0;
 }
 
+int press_time;
+void Key3_Tick(void)
+{
+	if(GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_4) == 0)
+		press_time++;
+	if(GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_4) == 1)
+		press_time = 0;
+
+}
 
 uint8_t Key_GetState(void)
 {
@@ -50,12 +59,17 @@ uint8_t Key_GetState(void)
 		return 1;
 	}
 	
-	if (GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_6) == 0)			//读PB11输入寄存器的状态，如果为0，则代表按键2按下
+	else if (GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_6) == 0)			//读PB11输入寄存器的状态，如果为0，则代表按键2按下
 	{
 		return 2;
 	}
 	
-	if (GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_4) == 0)			//读PB11输入寄存器的状态，如果为0，则代表按键2按下
+	else if (GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_4) == 0 && press_time > 1000)			//读PB11输入寄存器的状态，如果为0，则代表按键2按下
+	{
+		return 4;
+	}
+	
+	else if (GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_4) == 0)			//读PB11输入寄存器的状态，如果为0，则代表按键2按下
 	{
 		return 3;
 	}
