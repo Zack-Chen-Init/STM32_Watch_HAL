@@ -715,6 +715,11 @@
               <FilePath>.\Hardware\menu.c</FilePath>
             </File>
             <File>
+              <FileName>Ocean.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Hardware\Ocean.c</FilePath>
+            </File>
+            <File>
               <FileName>menu.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Hardware\menu.h</FilePath>

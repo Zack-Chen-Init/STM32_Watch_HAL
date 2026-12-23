@@ -6,6 +6,7 @@
 #include "SetTime.h"
 #include "menu.h"
 #include "MPU6050.h"
+#include "Ocean.h"
 #include "Delay.h"
 #include <math.h>
 #include "AD.h"
@@ -934,6 +935,7 @@ void Show_Game_Select_UI(void)
 	OLED_ShowImage(0, 0, 16, 16, Return);
 	OLED_ShowString(16, 16, "Google", OLED_8X16);
 	OLED_ShowString(80, 16, "Ball", OLED_8X16);
+	OLED_ShowString(16, 36, "Ocean", OLED_8X16);
 }
 
 uint8_t game_select_flag = 1;
@@ -948,13 +950,13 @@ int Game_Select(void)
 		{
 			game_select_flag--;
 			if(game_select_flag <= 0)
-				game_select_flag = 3;
+				game_select_flag = 4;
 		}
 		
 		else if(KeyNum == 2)
 		{
 			game_select_flag++;
-			if(game_select_flag >= 4)
+			if(game_select_flag >= 5)
 				game_select_flag = 1;
 		}
 		
@@ -968,6 +970,7 @@ int Game_Select(void)
 		if(game_select_flag_temple == 1) 	return 0;
 		else if(game_select_flag_temple == 2)	Game_Google();
 		else if(game_select_flag_temple == 3)	Game_Ball();
+		else if(game_select_flag_temple == 4)	Game_Ocean();
 		
 		switch(game_select_flag)
 		{
@@ -986,6 +989,12 @@ int Game_Select(void)
 			case 3:
 				Show_Game_Select_UI();
 				OLED_ReverseArea(80, 16, 32, 16);
+				OLED_Update();
+				break;
+
+			case 4:
+				Show_Game_Select_UI();
+				OLED_ReverseArea(16, 36, 40, 16);
 				OLED_Update();
 				break;
 		}
