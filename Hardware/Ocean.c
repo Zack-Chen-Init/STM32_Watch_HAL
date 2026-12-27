@@ -9,7 +9,7 @@
 /* Positions in 1/64 pixel units. Each drop draws a 2x2 square. */
 #define UNIT 64
 #define GAP (3 * UNIT)
-#define COUNT (40 * 12)
+#define COUNT (40 * 8)
 #define LEFT (4 * UNIT)
 #define RIGHT (122 * UNIT)
 #define TOP (3 * UNIT)
@@ -89,8 +89,8 @@ static void step_water(int gravityX, int gravityY)
     int i;
     for (i = 0; i < COUNT; ++i) {
         Drop *p = &water[i];
-        int vx = (p->x - p->oldX) * 61 / 64 + gravityX;
-        int vy = (p->y - p->oldY) * 61 / 64 + gravityY;
+        int vx = (p->x - p->oldX) * 62 / 64 + gravityX;
+        int vy = (p->y - p->oldY) * 62 / 64 + gravityY;
         p->oldX = p->x;
         p->oldY = p->y;
         p->x += limit(vx, -GAP, GAP);
@@ -132,9 +132,9 @@ void Game_Ocean(void)
            so water settles when the display lies face up. */
         x += (-ay - x) / 3;
         y += (-ax - y) / 3;
-        step_water(limit(x / 160, -16, 16), limit(y / 160 + 4, -16, 16));
+        step_water(limit(x / 80, -16, 16), limit(y / 80 + 5, -16, 16));
         draw_water();
-        Delay_ms(8);
+        Delay_ms(3);
     }
     OLED_Clear();
     OLED_Update();
